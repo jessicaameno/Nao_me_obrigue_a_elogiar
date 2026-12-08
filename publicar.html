@@ -150,6 +150,7 @@ footer{background:#000;color:#EFEDE8;padding:28px 0;font-size:14px}
 
         <button class="btn wine" id="send" type="submit" disabled>Protocolar denúncia fashion</button>
         <p class="hintbtn" id="hint">Falta a evidência, o nome do acusado e a autorização.</p>
+        <p class="err" id="sendErr" role="alert"></p>
         <p class="legal">Ao enviar, você aceita que a moda é subjetiva. A jurada, nem sempre.</p>
       </div>
     </form>
@@ -168,13 +169,20 @@ footer{background:#000;color:#EFEDE8;padding:28px 0;font-size:14px}
   </div>
 </main>
 
-<footer><div class="wrap">A moda passa. A vergonha, dependendo do look, fica. · Protótipo visual: nada é enviado ou guardado.</div></footer>
+<footer><div class="wrap">A moda passa. A vergonha, dependendo do look, fica.</div></footer>
 
 <script>
-/* ===== A) ATALHOS E ESTADO =====
-   fotoData guarda a foto escolhida (como texto). Nada sai do seu navegador. */
+/* ===== 0) CONFIGURAÇÃO DO SUPABASE: PREENCHA ESTES 3 VALORES ===== */
+const SUPABASE_URL  = "https://gtlkopswtfuucijmcmwe.supabase.co";
+const SUPABASE_ANON = "sb_publishable_Q_FmAZQGIEA0a8XgLHgxFA_sSKXLVmt";
+const BUCKET        = "looks";
+const TABELA        = "looks";
+const STATUS_INICIAL = "pendente";
+
+/* ===== A) ATALHOS E ESTADO ===== */
 const $ = id => document.getElementById(id);
 let fotoData = "";
+let fotoArquivo = null;
 const MAX_MB = 10;
 const TIPOS = ["image/jpeg","image/png","image/webp"];
 
@@ -187,6 +195,7 @@ function lerArquivo(arq){
   const leitor = new FileReader();
   leitor.onload = () => {
     fotoData = leitor.result;
+    fotoArquivo = arq;
     $("preview").src = fotoData;
     $("drop").classList.add("has");
     $("swap").classList.add("show");
@@ -201,11 +210,11 @@ $("swap").onclick = () => $("file").click();
 ["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
 $("drop").addEventListener("drop", e => lerArquivo(e.dataTransfer.files[0]));
 
-/* ===== C) VALIDAÇÃO: só libera o botão quando o essencial está pronto ===== */
+/* ===== C) VALIDAÇÃO ===== */
 function validar(){
   const apelido = $("nick").value.trim();
   const falta = [];
-  if(!fotoData) falta.push("a evidência");
+  if(!fotoArquivo) falta.push("a evidência");
   if(apelido.length < 2) falta.push("o nome do acusado");
   if(!$("ok").checked) falta.push("a autorização");
   $("count").textContent = $("desc").value.length + "/280";
@@ -215,11 +224,63 @@ function validar(){
 ["nick","desc","ok"].forEach(id => $(id).addEventListener("input", validar));
 $("ok").addEventListener("change", validar);
 
-/* ===== D) ENVIAR (simulado) ===== */
-$("form").addEventListener("submit", e => {
+/* ===== D) ENVIAR DE VERDADE ===== */
+function configuracaoPreenchida(){
+  return !SUPABASE_URL.startsWith("COLE_") && !SUPABASE_ANON.startsWith("COLE_") && !BUCKET.startsWith("COLE_");
+}
+function extensaoDe(arq){
+  if(arq.type === "image/png") return "png";
+  if(arq.type === "image/webp") return "webp";
+  return "jpg";
+}
+async function enviarParaSupabase(arq, apelido, declaracao){
+  const base = SUPABASE_URL.replace(/\/+$/, "");
+  const cab = SUPABASE_ANON.startsWith("sb_") ? { "apikey": SUPABASE_ANON } : { "apikey": SUPABASE_ANON, "Authorization": "Bearer " + SUPABASE_ANON };
+  const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+  const caminho = `${id}.${extensaoDe(arq)}`;
+  const r1 = await fetch(`${base}/storage/v1/object/${encodeURIComponent(BUCKET)}/${caminho}`, {
+    method: "POST",
+    headers: { ...cab, "Content-Type": arq.type, "x-upsert": "false" },
+    body: arq
+  });
+  if(!r1.ok){
+    const t = await r1.text();
+    throw new Error("Falha ao enviar a foto (" + r1.status + "): " + t);
+  }
+  const r2 = await fetch(`${base}/rest/v1/${TABELA}`, {
+    method: "POST",
+    headers: { ...cab, "Content-Type": "application/json", "Prefer": "return=minimal" },
+    body: JSON.stringify({ apelido, declaracao: declaracao || null, foto_path: caminho, status: STATUS_INICIAL })
+  });
+  if(!r2.ok){
+    const t = await r2.text();
+    throw new Error("A foto subiu, mas falhou ao gravar os dados (" + r2.status + "): " + t);
+  }
+}
+
+$("form").addEventListener("submit", async e => {
   e.preventDefault();
   if($("send").disabled) return;
+  $("sendErr").textContent = "";
+  if(!configuracaoPreenchida()){
+    $("sendErr").textContent = "Configuração pendente: preencha a URL, a chave anon e o bucket no topo do script.";
+    return;
+  }
   const apelido = $("nick").value.trim();
+  const declaracao = $("desc").value.trim();
+  const rotulo = $("send").textContent;
+  $("send").disabled = true;
+  $("send").textContent = "Protocolando...";
+  try{
+    await enviarParaSupabase(fotoArquivo, apelido, declaracao);
+  }catch(err){
+    console.error(err);
+    $("sendErr").textContent = "Não foi possível protocolar. " + err.message;
+    $("send").textContent = rotulo;
+    validar();
+    return;
+  }
+  $("send").textContent = rotulo;
   $("thumb").style.backgroundImage = `url("${fotoData}")`;
   $("doneMsg").textContent = `Autos recebidos, ${apelido}. Aguardando julgamento. A ansiedade é gratuita. Quando a jurada publicar a sentença, o look aparece na galeria pública.`;
   $("formView").style.display = "none";
@@ -227,10 +288,11 @@ $("form").addEventListener("submit", e => {
   window.scrollTo({top:0});
 });
 
-/* ===== E) ENVIAR OUTRO LOOK: limpa tudo ===== */
+/* ===== E) ENVIAR OUTRO LOOK ===== */
 $("again").onclick = () => {
-  $("form").reset(); fotoData = "";
+  $("form").reset(); fotoData = ""; fotoArquivo = null;
   $("preview").removeAttribute("src");
+  $("sendErr").textContent = "";
   $("drop").classList.remove("has"); $("swap").classList.remove("show");
   $("doneView").classList.remove("show"); $("formView").style.display = "";
   validar();
