@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel da jurada: Não me obrigue a elogiar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. CORES E FONTES (as mesmas do site principal) ===== */
+:root{
+  --paper:#EFEDE8; --ink:#000; --wine:#6B1020; --line:rgba(0,0,0,.18);
+  --serif:"Bodoni Moda","Didot","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,Arial,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#0B0B0B;--ink:#EFEDE8;--line:rgba(239,237,232,.22);color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#0B0B0B;--ink:#EFEDE8;--line:rgba(239,237,232,.22);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.btn{display:inline-block;border:1.5px solid var(--ink);background:transparent;color:inherit;padding:11px 24px;font:500 15px var(--sans);cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.btn.wine{background:var(--wine);border-color:var(--wine);color:#EFEDE8}
+.btn.wine:hover:not(:disabled){background:#EFEDE8;color:var(--wine);border-color:var(--wine)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ===== 2. TOPO: a jurada aparece só como máscara ===== */
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:16px;flex-wrap:wrap}
+.logo{font-family:var(--serif);font-weight:800;font-size:20px;text-decoration:none}
+.who{display:flex;align-items:center;gap:14px;font-size:15px}
+.mask{background:#000;color:transparent;user-select:none;padding:0 .6em;border-radius:2px}
+.badge{border:1px solid var(--wine);color:var(--wine);padding:2px 12px;border-radius:999px;font-size:13px;font-weight:500}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge{color:#D9667B;border-color:#D9667B}}
+
+/* ===== 3. TÍTULO E RESUMO ===== */
+.intro{padding:48px 0 28px}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(40px,7vw,84px);line-height:.98;margin:0 0 10px;letter-spacing:-.02em}
+h1 em{font-style:italic;font-weight:500;color:var(--wine)}
+.intro p{margin:0;max-width:36em;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:32px 0 56px}
+.stat{padding:22px 26px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--serif);font-weight:800;font-size:64px;line-height:1}
+.stat.pend{background:var(--wine);color:#EFEDE8}
+.stat span{font-size:15px}
+
+/* ===== 4. GALERIA ===== */
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h2{font-family:var(--serif);font-weight:800;font-size:clamp(28px,4vw,44px);margin:0}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--ink);background:transparent;color:inherit;padding:7px 18px;font:500 14px var(--sans);cursor:pointer;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:#EFEDE8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:28px;padding-bottom:80px}
+.card{display:flex;flex-direction:column}
+.photo{aspect-ratio:3/4;position:relative;display:flex;align-items:flex-end;padding:16px;color:#EFEDE8;overflow:hidden}
+.photo span{font-family:var(--serif);font-style:italic;font-size:15px;opacity:.85}
+.photo::before{content:"";position:absolute;left:50%;top:14%;width:34%;height:62%;transform:translateX(-50%);background:rgba(239,237,232,.14);border-radius:50% 50% 8px 8px / 22% 22% 8px 8px}
+.tag{position:absolute;top:14px;left:14px;background:#EFEDE8;color:#000;font:700 13px var(--sans);padding:4px 12px}
+.tag.pend{background:var(--wine);color:#EFEDE8}
+.score{position:absolute;top:10px;right:14px;font:800 26px var(--serif);background:#000;color:#EFEDE8;padding:2px 12px}
+.card h3{font-family:var(--serif);font-size:22px;margin:14px 0 2px}
+.card p{margin:0 0 14px;font-size:14px;opacity:.75}
+.card .btn{margin-top:auto;text-align:center}
+.empty{grid-column:1/-1;padding:40px;border:1px dashed var(--line);text-align:center}
+
+/* ===== 5. JANELA DE AVALIAÇÃO ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.open{display:flex}
+.modal{background:var(--paper);color:var(--ink);max-width:980px;width:100%;max-height:94vh;overflow:auto;display:grid;grid-template-columns:.8fr 1.2fr;animation:pop .28s ease-out}
+@keyframes pop{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.modal .photo{aspect-ratio:auto;min-height:420px}
+.form{padding:32px;position:relative}
+.form h3{font-family:var(--serif);font-size:30px;margin:0}
+.by{opacity:.7;margin:0 0 20px;font-size:14px}
+.occ{font-family:var(--serif);font-style:italic;font-size:18px;margin:-8px 0 20px}
+.close{position:absolute;top:10px;right:14px;background:none;border:0;color:inherit;font-size:28px;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row label{font-family:var(--serif);font-size:19px}
+input[type=number]{width:100%;font:700 20px var(--sans);padding:8px 10px;text-align:center;background:transparent;color:inherit;border:1.5px solid var(--ink)}
+input[type=number].bad{border-color:#C0182F;background:rgba(192,24,47,.12)}
+.avg{display:flex;align-items:baseline;justify-content:space-between;border-top:2px solid var(--ink);padding-top:14px;margin-top:6px}
+.avg span{font-size:15px;opacity:.8}
+.avg b{font-family:var(--serif);font-weight:800;font-size:64px;line-height:1;color:var(--wine)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .avg b{color:#D9667B}}
+.verd{margin-top:18px}
+.verd label{font-family:var(--serif);font-size:19px;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:110px;resize:vertical;font:italic 18px/1.45 var(--serif);padding:12px;background:transparent;color:inherit;border:1.5px solid var(--ink)}
+.hint{display:flex;justify-content:space-between;font-size:13px;opacity:.75;margin-top:4px;gap:12px}
+.sign{font-family:var(--serif);font-style:italic;margin:10px 0 18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--wine);color:#EFEDE8;padding:12px 22px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{background:#000;color:#EFEDE8;padding:28px 0;font-size:14px}
+@media (max-width:860px){
+  .modal{grid-template-columns:1fr}.modal .photo{min-height:200px}
+  .stat{padding:16px}.stat b{font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <a class="logo" href="index.html">NÃO ME OBRIGUE A ELOGIAR</a>
+    <div class="who">
+      <span>Painel da jurada</span>
+      <span class="badge">Identidade protegida</span>
+      <button class="btn" id="sair">Sair</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Hoje o veredito é <em>seu.</em></h1>
+    <p>Abra cada look, dê as notas e escreva o comentário. Seu nome nunca aparece: o público vê apenas “A Jurada”.</p>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="sTotal">0</b><span>Looks recebidos</span></div>
+    <div class="stat pend"><b id="sPend">0</b><span>Pendentes</span></div>
+    <div class="stat"><b id="sDone">0</b><span>Avaliados</span></div>
+  </div>
+
+  <!-- GALERIA -->
+  <div class="bar-top">
+    <h2>Looks enviados</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar looks"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><div class="wrap">Não me obrigue a elogiar. Protótipo visual, sem dados reais.</div></footer>
+
+<!-- JANELA DE AVALIAÇÃO -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <div class="photo" id="mPhoto"><span>foto do look</span></div>
+    <div class="form">
+      <button class="close" id="close" aria-label="Fechar">×</button>
+      <h3 id="mTitle"></h3>
+      <p class="by" id="mBy"></p>
+      <p class="occ" id="mOcc" hidden></p>
+      <div id="rows"></div>
+      <div class="avg"><span>Média das cinco notas</span><b id="avg">—</b></div>
+      <div class="verd">
+        <label for="verdict">Veredito da jurada</label>
+        <textarea id="verdict" maxlength="280" placeholder="Escreva algo elegante, divertido e um pouco cruel."></textarea>
+        <div class="hint"><span id="vHint">Mínimo de 20 caracteres.</span><span id="count">0/280</span></div>
+      </div>
+      <p class="sign">Assinado: A Jurada</p>
+      <button class="btn wine" id="publish" disabled>Publicar avaliação</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== A) DADOS FICTÍCIOS =====
+   notas: null significa "ainda não avaliado". Esta lista será trocada por um banco de dados no futuro. */
+const CRITERIOS = ["Combinação de cores","Caimento das peças","Criatividade","Adequação à ocasião","Acessórios"];
+const LOOKS = [
+  {id:1,titulo:"Terno oversized no domingo",autor:"marinasemfiltro",ocasiao:"Almoço de domingo em família",cor:"#2a2a2a",notas:[8,6,9,5,7],veredito:"Há quem nasça para o alfaiate. Você nasceu para o armário do vizinho."},
+  {id:2,titulo:"Vestido midi para o casamento",autor:"juliaderosa",ocasiao:"Casamento de uma amiga",cor:"#6B1020",notas:[9,9,6,10,8],veredito:"Elegante a ponto de eu querer elogiar. Resisti, mas por pouco."},
+  {id:3,titulo:"Look de escritório",autor:"carlinha.t",ocasiao:"",cor:"#3a3a36",notas:[6,7,3,9,4],veredito:"Impecavelmente correto. A criatividade pediu demissão antes de você sair."},
+  {id:4,titulo:"Jeans e camiseta branca",autor:"brunoljeans",ocasiao:"",cor:"#1c1c1c",notas:null,veredito:""},
+  {id:5,titulo:"Conjunto de linho na praia",autor:"anaprai4",ocasiao:"Tarde na praia",cor:"#8a2236",notas:null,veredito:""},
+  {id:6,titulo:"Moletom com saia de tule",autor:"dudanoprovador",ocasiao:"",cor:"#4a0b17",notas:null,veredito:""},
+  {id:7,titulo:"Macacão jeans total",autor:"lia_macacao",ocasiao:"",cor:"#33302c",notas:null,veredito:""},
+  {id:8,titulo:"Blazer vinho e sandália",autor:"paulagblazer",ocasiao:"Reunião importante",cor:"#5a0f1d",notas:null,veredito:""}
+];
+let filtro = "todos", atual = null;
+
+/* ===== B) FUNÇÕES AUXILIARES ===== */
+const $ = id => document.getElementById(id);
+const fmt = n => n.toFixed(1).replace(".", ",");
+const media = notas => notas.reduce((a,b)=>a+b,0)/notas.length;
+const avaliado = l => l.notas !== null;
+
+/* ===== C) RESUMO: conta os looks e atualiza os três números ===== */
+function atualizarResumo(){
+  const feitos = LOOKS.filter(avaliado).length;
+  $("sTotal").textContent = LOOKS.length;
+  $("sDone").textContent = feitos;
+  $("sPend").textContent = LOOKS.length - feitos;
+}
+
+/* ===== D) GALERIA ===== */
+function desenharFiltros(){
+  const f = [["todos","Todos"],["pendentes","Pendentes"],["avaliados","Avaliados"]];
+  $("filters").innerHTML = f.map(([k,t])=>`<button class="chip" aria-pressed="${k===filtro}" data-f="${k}">${t}</button>`).join("");
+}
+function desenharGaleria(){
+  const lista = LOOKS.filter(l => filtro==="todos" || (filtro==="avaliados")===avaliado(l));
+  $("grid").innerHTML = lista.length ? lista.map(l=>`
+    <article class="card">
+      <div class="photo" style="background:${l.cor}">
+        <span class="tag ${avaliado(l)?"":"pend"}">${avaliado(l)?"Avaliado":"Pendente"}</span>
+        ${avaliado(l)?`<span class="score">${fmt(media(l.notas))}</span>`:""}
+        <span>foto do look</span>
+      </div>
+      <h3>${l.titulo}</h3><p>por ${l.autor}${l.ocasiao ? `, ${l.ocasiao}` : ""}</p>
+      <button class="btn ${avaliado(l)?"":"wine"}" data-id="${l.id}">${avaliado(l)?"Rever avaliação":"Avaliar look"}</button>
+    </article>`).join("")
+  : `<div class="empty">Nenhum look aqui. Tudo avaliado, a moda agradece.</div>`;
+}
+$("filters").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  filtro=b.dataset.f; desenharFiltros(); desenharGaleria();
+});
+
+/* ===== E) JANELA: abrir, calcular média e validar ===== */
+const inputs = () => [...document.querySelectorAll("#rows input")];
+$("rows").innerHTML = CRITERIOS.map((c,i)=>`<div class="row"><label for="n${i}">${c}</label><input type="number" id="n${i}" min="0" max="10" step="0.5" inputmode="decimal" placeholder="0 a 10"></div>`).join("");
+
+function notaValida(v){ return v !== "" && Number(v) >= 0 && Number(v) <= 10; }
+
+function validar(){
+  const vals = inputs().map(i=>i.value);
+  inputs().forEach(i => i.classList.toggle("bad", i.value!=="" && !notaValida(i.value)));
+  const todas = vals.every(notaValida);
+  $("avg").textContent = todas ? fmt(media(vals.map(Number))) : "—";   // cálculo automático
+  const n = $("verdict").value.trim().length;
+  $("count").textContent = $("verdict").value.length + "/280";
+  $("vHint").textContent = n >= 20 ? "Veredito pronto." : `Faltam ${20-n} caracteres.`;
+  $("publish").disabled = !(todas && n >= 20);
+}
+document.addEventListener("input",e=>{ if(e.target.matches("#rows input, #verdict")) validar(); });
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-id]"); if(!b) return;
+  atual = LOOKS.find(l=>l.id===Number(b.dataset.id));
+  $("mPhoto").style.background = atual.cor;
+  $("mTitle").textContent = atual.titulo;
+  $("mBy").textContent = `por ${atual.autor}`;
+  $("mOcc").hidden = !atual.ocasiao;   // só aparece se a pessoa informou
+  $("mOcc").textContent = atual.ocasiao ? `Ocasião informada: “${atual.ocasiao}”` : "";
+  inputs().forEach((inp,i)=> inp.value = avaliado(atual) ? atual.notas[i] : "");
+  $("verdict").value = atual.veredito;
+  $("publish").textContent = avaliado(atual) ? "Atualizar avaliação" : "Publicar avaliação";
+  validar();
+  $("overlay").classList.add("open");
+  inputs()[0].focus();
+});
+
+function fechar(){ $("overlay").classList.remove("open"); atual=null; }
+$("close").onclick = fechar;
+$("overlay").addEventListener("click",e=>{ if(e.target===$("overlay")) fechar(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") fechar(); });
+
+/* ===== F) PUBLICAR: guarda as notas, atualiza resumo e galeria ===== */
+$("publish").onclick = () => {
+  if(!atual) return;
+  const era = avaliado(atual);
+  atual.notas = inputs().map(i=>Number(i.value));
+  atual.veredito = $("verdict").value.trim();
+  const titulo = atual.titulo;
+  fechar(); atualizarResumo(); desenharGaleria();
+  aviso(era ? `Avaliação de “${titulo}” atualizada.` : `Avaliação de “${titulo}” publicada.`);
+};
+
+let t;
+function aviso(msg){
+  $("toast").textContent = msg; $("toast").classList.add("show");
+  clearTimeout(t); t = setTimeout(()=>$("toast").classList.remove("show"), 2800);
+}
+$("sair").onclick = () => aviso("Em breve: saída segura do painel.");
+
+/* ===== G) INÍCIO ===== */
+atualizarResumo(); desenharFiltros(); desenharGaleria();
+</script>
+</body>
+</html>

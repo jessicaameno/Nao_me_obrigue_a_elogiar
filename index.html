@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Não me obrigue a elogiar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. CORES E FONTES (as "variáveis" do site) =====
+   Mudando um valor aqui, a cor muda no site inteiro. */
+:root{
+  --paper:#EFEDE8;      /* off-white */
+  --ink:#000;           /* preto */
+  --wine:#6B1020;       /* vinho */
+  --line:rgba(0,0,0,.18);
+  --serif:"Bodoni Moda","Didot","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,Arial,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#0B0B0B;--ink:#EFEDE8;--line:rgba(239,237,232,.22);color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#0B0B0B;--ink:#EFEDE8;--line:rgba(239,237,232,.22);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ===== 2. TOPO (menu) ===== */
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:16px;flex-wrap:wrap}
+.logo{font-family:var(--serif);font-weight:800;font-size:20px;text-decoration:none;letter-spacing:.02em}
+nav{display:flex;gap:26px;align-items:center;font-size:15px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-decoration-color:var(--wine);text-underline-offset:6px}
+.btn{display:inline-block;border:1.5px solid var(--ink);background:transparent;color:inherit;padding:11px 24px;font:500 15px var(--sans);cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.wine{background:var(--wine);border-color:var(--wine);color:#EFEDE8}
+.btn.wine:hover{background:#EFEDE8;color:var(--wine);border-color:#EFEDE8}
+
+/* ===== 3. CAPA (hero) ===== */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;padding:56px 0 72px;align-items:end}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(52px,9.5vw,128px);line-height:.92;margin:0;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--wine)}
+.hero p.lead{font-size:20px;max-width:34em;margin:28px 0 32px}
+.hero .actions{display:flex;gap:14px;flex-wrap:wrap}
+.kicker{font:500 13px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--wine);margin:0 0 18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kicker{color:#D9667B}}
+
+/* cartão de veredicto: a "capa" interativa */
+.verdict{background:var(--ink);color:var(--paper);padding:28px;position:relative}
+.verdict h2{font-family:var(--serif);font-size:15px;font-weight:500;font-style:italic;margin:0 0 4px;opacity:.8}
+.verdict .big{font-family:var(--serif);font-weight:800;font-size:92px;line-height:1;color:#EFEDE8}
+.verdict .big small{font-size:28px;font-weight:500;opacity:.6}
+.bar{display:grid;grid-template-columns:1fr 34px;gap:4px 12px;font-size:14px;margin-top:12px;align-items:center}
+.bar i{display:block;height:5px;background:rgba(239,237,232,.2);grid-column:1/2;position:relative}
+.bar i b{position:absolute;inset:0 auto 0 0;width:0;background:#B3283F;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.bar span{grid-column:1/2}
+.bar em{grid-row:1/3;grid-column:2;text-align:right;font:700 15px var(--sans);font-style:normal}
+.verdict blockquote{margin:22px 0 0;font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.45;border-top:1px solid rgba(239,237,232,.3);padding-top:16px}
+.verdict cite{display:block;font:400 13px var(--sans);font-style:normal;opacity:.7;margin-top:8px}
+
+/* ===== 4. LOOKS PUBLICADOS ===== */
+section.pad{padding:80px 0;border-top:1px solid var(--line)}
+h2.title{font-family:var(--serif);font-weight:800;font-size:clamp(34px,5vw,60px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+.sub{max-width:36em;margin:0 0 40px;opacity:.85}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.chip{border:1px solid var(--ink);background:transparent;color:inherit;padding:7px 18px;font:500 14px var(--sans);cursor:pointer;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:#EFEDE8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px}
+.card{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.photo{aspect-ratio:3/4;position:relative;display:flex;align-items:flex-end;padding:18px;color:#EFEDE8;overflow:hidden;transition:transform .35s}
+.card:hover .photo{transform:translateY(-6px)}
+.photo span{font-family:var(--serif);font-style:italic;font-size:15px;opacity:.85}
+.photo::before{content:"";position:absolute;left:50%;top:14%;width:34%;height:62%;transform:translateX(-50%);background:rgba(239,237,232,.14);border-radius:50% 50% 8px 8px / 22% 22% 8px 8px}
+.score{position:absolute;top:14px;right:14px;background:#EFEDE8;color:#000;font:800 22px var(--serif);padding:6px 12px}
+.card h3{font-family:var(--serif);font-size:22px;margin:14px 0 2px}
+.card p{margin:0;font-size:14px;opacity:.75}
+
+/* ===== 5. JURADA ===== */
+.jury{background:var(--wine);color:#EFEDE8;border:0}
+.jury .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.jury .mask{font-family:var(--serif);font-size:clamp(40px,6vw,76px);font-weight:800;line-height:1}
+.jury .mask s{display:inline-block;background:#000;color:transparent;text-decoration:none;padding:0 .25em;user-select:none}
+.jury p{max-width:30em}
+
+/* ===== 6. CRITÉRIOS ===== */
+.crit{list-style:none;margin:0;padding:0}
+.crit li{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+.crit li:last-child{border-bottom:1px solid var(--line)}
+.crit strong{font-family:var(--serif);font-size:26px;font-weight:500}
+.crit span{opacity:.85}
+
+/* ===== 7. CHAMADA FINAL E RODAPÉ ===== */
+.cta{background:#000;color:#EFEDE8;text-align:center;border:0}
+.cta h2{font-family:var(--serif);font-weight:800;font-size:clamp(36px,6vw,72px);line-height:1.05;margin:0 0 16px}
+.cta p{margin:0 auto 32px;max-width:30em;opacity:.8}
+footer{background:#000;color:#EFEDE8;padding:28px 0;font-size:14px;opacity:.95;border-top:1px solid rgba(239,237,232,.2)}
+
+/* ===== 8. JANELA DE AVALIAÇÃO (aparece ao clicar num look) ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.open{display:flex}
+.modal{background:var(--paper);color:var(--ink);max-width:880px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:.9fr 1.1fr;animation:pop .28s ease-out}
+@keyframes pop{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.modal .photo{aspect-ratio:auto;min-height:340px}
+.modal .body{padding:32px;position:relative}
+.modal h3{font-family:var(--serif);font-size:30px;margin:0}
+.modal .by{opacity:.7;margin:0 0 18px;font-size:14px}
+.modal .total{font-family:var(--serif);font-weight:800;font-size:64px;color:var(--wine);line-height:1}
+.modal .bar{color:var(--ink)}
+.modal .bar i{background:var(--line)}
+.modal .bar i b{background:var(--wine)}
+.modal blockquote{margin:20px 0 0;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.45}
+.close{position:absolute;top:10px;right:14px;background:none;border:0;color:inherit;font-size:28px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--wine);color:#EFEDE8;padding:12px 22px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ===== 9. CELULAR ===== */
+@media (max-width:860px){
+  .hero,.jury .cols,.modal{grid-template-columns:1fr}
+  .crit li{grid-template-columns:1fr;gap:6px}
+  .modal .photo{min-height:220px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#topo">NÃO ME OBRIGUE A ELOGIAR</a>
+    <nav>
+      <a href="#looks">Sentenças</a>
+      <a href="#jurada">A jurada</a>
+      <a href="#criterios">Critérios</a>
+      <button class="btn" data-demo="Em breve: login e criação de conta.">Entrar</button>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <!-- CAPA -->
+  <div class="wrap hero">
+    <div>
+      <p class="kicker">Tribunal da Moda · Sessão aberta</p>
+      <h1>Não me obrigue a <em>elogiar.</em></h1>
+      <p class="lead">Seu look é o réu. Uma jurada anônima examina as provas em cinco critérios, dá notas de 0 a 10 e redige a sentença. Elegante, divertida e sem piedade.</p>
+      <div class="actions">
+        <a class="btn wine" href="publicar.html">Protocolar denúncia fashion</a>
+        <a class="btn" href="#looks">Ver sentenças</a>
+      </div>
+    </div>
+
+    <aside class="verdict" aria-label="Exemplo de avaliação">
+      <h2>Sentença da semana</h2>
+      <div class="big" id="heroTotal">0<small>/10</small></div>
+      <div id="heroBars"></div>
+      <blockquote>“Ousadia você tem. Falta só alguém avisar a calça.”<cite>A sentença será publicada sem direito a recurso.</cite></blockquote>
+    </aside>
+  </div>
+
+  <!-- LOOKS -->
+  <section class="pad" id="looks">
+    <div class="wrap">
+      <h2 class="title">Sentenças publicadas</h2>
+      <p class="sub">Todo julgamento é público. Abra um processo para ler a sentença completa. Nem todo look merece uma segunda chance.</p>
+      <div class="filters" role="group" aria-label="Filtrar por ocasião" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- JURADA -->
+  <section class="pad jury" id="jurada">
+    <div class="wrap cols">
+      <div class="mask">A jurada é <s>anônima</s> e só ela julga.</div>
+      <div>
+        <p>Ninguém sabe quem ela é. Ela não aceita recurso, não aceita suborno e não aceita “mas eu gostei dessa jaqueta”.</p>
+        <p>Só a jurada atribui notas e redige a sentença. Os demais publicam, assistem e aguardam. Aguardando julgamento: a ansiedade é gratuita.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRITÉRIOS -->
+  <section class="pad" id="criterios">
+    <div class="wrap">
+      <h2 class="title">Os autos: cinco critérios, uma sentença</h2>
+      <p class="sub">Cada critério recebe de 0 a 10. A jurada define a nota geral e redige o veredito.</p>
+      <ul class="crit">
+        <li><strong>Combinação de cores</strong><span>Harmonia, contraste e coragem de usar mais de duas cores sem pedir desculpas.</span></li>
+        <li><strong>Caimento das peças</strong><span>Tamanho, modelagem e como o tecido se comporta no corpo.</span></li>
+        <li><strong>Criatividade</strong><span>Personalidade, ideia própria e distância de uma vitrine copiada.</span></li>
+        <li><strong>Adequação à ocasião</strong><span>O look combina com o lugar onde você vai estar?</span></li>
+        <li><strong>Acessórios</strong><span>Bolsas, joias, sapatos e cintos que completam, e não competem.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAMADA FINAL -->
+  <section class="pad cta">
+    <div class="wrap">
+      <h2>Coragem para ir a julgamento?</h2>
+      <p>Crie sua conta, apresente as provas e descubra o que a jurada realmente pensa. A moda passa. A vergonha, dependendo do look, fica.</p>
+      <button class="btn wine" data-demo="Em breve: criar conta.">Criar minha conta</button>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Tribunal da Moda · Não me obrigue a elogiar. Protótipo visual, sem dados reais. <a href="painel.html">Área da jurada</a></div></footer>
+
+<!-- Janela que abre ao clicar em um look -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <div class="photo" id="mPhoto"><span id="mTag"></span></div>
+    <div class="body">
+      <button class="close" id="close" aria-label="Fechar">×</button>
+      <h3 id="mTitle"></h3>
+      <p class="by" id="mBy"></p>
+      <div class="total" id="mTotal"></div>
+      <div id="mBars"></div>
+      <blockquote id="mQuote"></blockquote>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== A) DADOS DE EXEMPLO =====
+   Cada look é um "objeto" com informações. Mais tarde, esses dados virão de um banco de dados. */
+const CRITERIOS = ["Combinação de cores","Caimento das peças","Criatividade","Adequação à ocasião","Acessórios"];
+const LOOKS = [
+  {titulo:"Terno oversized no domingo",autor:"Marina S.",ocasiao:"Casual",cor:"#2a2a2a",notas:[8,6,9,5,7],geral:7,comentario:"Há quem nasça para o alfaiate. Você nasceu para o armário do vizinho."},
+  {titulo:"Vestido midi para o casamento",autor:"Júlia R.",ocasiao:"Festa",cor:"#6B1020",notas:[9,9,6,10,8],geral:8.5,comentario:"Elegante a ponto de eu querer elogiar. Resisti, mas por pouco."},
+  {titulo:"Look de escritório",autor:"Carla T.",ocasiao:"Trabalho",cor:"#3a3a36",notas:[6,7,3,9,4],geral:5.5,comentario:"Impecavelmente correto. A criatividade pediu demissão antes de você sair de casa."},
+  {titulo:"Jeans e camiseta branca",autor:"Bruno L.",ocasiao:"Casual",cor:"#1c1c1c",notas:[7,8,2,8,3],geral:5.5,comentario:"Clássico não significa ausente. Tente um acessório, nem que seja uma opinião."},
+  {titulo:"Conjunto de linho na praia",autor:"Ana P.",ocasiao:"Festa",cor:"#8a2236",notas:[8,7,8,7,9],geral:8,comentario:"Os acessórios salvaram a tarde. E talvez o seu futuro na moda."},
+  {titulo:"Moletom com saia de tule",autor:"Duda F.",ocasiao:"Trabalho",cor:"#4a0b17",notas:[5,4,10,2,6],geral:5.5,comentario:"Criativíssimo. Adequado, só se a reunião fosse no balé."}
+];
+const fmt = n => String(n).replace(".", ",");   // troca ponto por vírgula (10,0 em vez de 10.0)
+
+/* ===== B) CAPA: barras animadas =====
+   Montamos as barras com JavaScript e depois "liberamos" a largura para a animação acontecer. */
+function barras(notas){
+  return CRITERIOS.map((c,i)=>`<div class="bar"><span>${c}</span><em>${notas[i]}</em><i><b data-w="${notas[i]*10}"></b></i></div>`).join("");
+}
+function animar(container){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    container.querySelectorAll("b[data-w]").forEach(b=>b.style.width=b.dataset.w+"%");
+  }));
+}
+const exemplo = {notas:[4,7,9,3,6], geral:5.5};
+document.getElementById("heroBars").innerHTML = barras(exemplo.notas);
+document.getElementById("heroTotal").innerHTML = fmt(exemplo.geral)+"<small>/10</small>";
+animar(document.getElementById("heroBars"));
+
+/* ===== C) GALERIA DE LOOKS + FILTROS ===== */
+const grid = document.getElementById("grid");
+const filtersEl = document.getElementById("filters");
+const ocasioes = ["Todos", ...new Set(LOOKS.map(l=>l.ocasiao))];
+let filtroAtual = "Todos";
+
+function desenharFiltros(){
+  filtersEl.innerHTML = ocasioes.map(o=>`<button class="chip" aria-pressed="${o===filtroAtual}" data-o="${o}">${o}</button>`).join("");
+}
+function desenharGrade(){
+  grid.innerHTML = LOOKS.map((l,i)=>({l,i}))
+    .filter(({l})=>filtroAtual==="Todos"||l.ocasiao===filtroAtual)
+    .map(({l,i})=>`<button class="card" data-i="${i}" aria-label="Abrir avaliação: ${l.titulo}">
+      <div class="photo" style="background:${l.cor}"><div class="score">${fmt(l.geral)}</div><span>foto do look</span></div>
+      <h3>${l.titulo}</h3><p>por ${l.autor}, ${l.ocasiao.toLowerCase()}</p></button>`).join("");
+}
+filtersEl.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  filtroAtual=b.dataset.o; desenharFiltros(); desenharGrade();
+});
+desenharFiltros(); desenharGrade();
+
+/* ===== D) JANELA DE AVALIAÇÃO ===== */
+const overlay = document.getElementById("overlay");
+let ultimoBotao = null;
+grid.addEventListener("click",e=>{
+  const c=e.target.closest(".card"); if(!c) return;
+  const l=LOOKS[c.dataset.i]; ultimoBotao=c;
+  document.getElementById("mPhoto").style.background=l.cor;
+  document.getElementById("mTag").textContent="foto do look";
+  document.getElementById("mTitle").textContent=l.titulo;
+  document.getElementById("mBy").textContent=`por ${l.autor}, ${l.ocasiao.toLowerCase()}`;
+  document.getElementById("mTotal").textContent=fmt(l.geral);
+  document.getElementById("mBars").innerHTML=barras(l.notas);
+  document.getElementById("mQuote").textContent="“"+l.comentario+"”";
+  overlay.classList.add("open");
+  animar(document.getElementById("mBars"));
+  document.getElementById("close").focus();
+});
+function fechar(){ overlay.classList.remove("open"); if(ultimoBotao) ultimoBotao.focus(); }
+document.getElementById("close").onclick=fechar;
+overlay.addEventListener("click",e=>{ if(e.target===overlay) fechar(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") fechar(); });
+
+/* ===== E) BOTÕES AINDA SEM FUNÇÃO: mostram um aviso ===== */
+const toast=document.getElementById("toast"); let t;
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-demo]"); if(!b) return;
+  toast.textContent=b.dataset.demo; toast.classList.add("show");
+  clearTimeout(t); t=setTimeout(()=>toast.classList.remove("show"),2600);
+});
+</script>
+</body>
+</html>
