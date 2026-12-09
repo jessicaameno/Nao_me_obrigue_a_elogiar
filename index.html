@@ -128,6 +128,9 @@ footer{background:#000;color:#EFEDE8;padding:28px 0;font-size:14px;opacity:.95;b
   .modal .photo{min-height:220px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.photo::before{display:none}
+.photo > span{display:none}
+#filters{display:none}
 </style>
 </head>
 <body>
@@ -229,18 +232,13 @@ footer{background:#000;color:#EFEDE8;padding:28px 0;font-size:14px;opacity:.95;b
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+let LOOKS = [];
 <script>
 /* ===== A) DADOS DE EXEMPLO =====
    Cada look é um "objeto" com informações. Mais tarde, esses dados virão de um banco de dados. */
 const CRITERIOS = ["Combinação de cores","Caimento das peças","Criatividade","Adequação à ocasião","Acessórios"];
-const LOOKS = [
-  {titulo:"Terno oversized no domingo",autor:"Marina S.",ocasiao:"Casual",cor:"#2a2a2a",notas:[8,6,9,5,7],geral:7,comentario:"Há quem nasça para o alfaiate. Você nasceu para o armário do vizinho."},
-  {titulo:"Vestido midi para o casamento",autor:"Júlia R.",ocasiao:"Festa",cor:"#6B1020",notas:[9,9,6,10,8],geral:8.5,comentario:"Elegante a ponto de eu querer elogiar. Resisti, mas por pouco."},
-  {titulo:"Look de escritório",autor:"Carla T.",ocasiao:"Trabalho",cor:"#3a3a36",notas:[6,7,3,9,4],geral:5.5,comentario:"Impecavelmente correto. A criatividade pediu demissão antes de você sair de casa."},
-  {titulo:"Jeans e camiseta branca",autor:"Bruno L.",ocasiao:"Casual",cor:"#1c1c1c",notas:[7,8,2,8,3],geral:5.5,comentario:"Clássico não significa ausente. Tente um acessório, nem que seja uma opinião."},
-  {titulo:"Conjunto de linho na praia",autor:"Ana P.",ocasiao:"Festa",cor:"#8a2236",notas:[8,7,8,7,9],geral:8,comentario:"Os acessórios salvaram a tarde. E talvez o seu futuro na moda."},
-  {titulo:"Moletom com saia de tule",autor:"Duda F.",ocasiao:"Trabalho",cor:"#4a0b17",notas:[5,4,10,2,6],geral:5.5,comentario:"Criativíssimo. Adequado, só se a reunião fosse no balé."}
-];
+
+
 const fmt = n => String(n).replace(".", ",");   // troca ponto por vírgula (10,0 em vez de 10.0)
 
 /* ===== B) CAPA: barras animadas =====
@@ -309,6 +307,41 @@ document.addEventListener("click",e=>{
   toast.textContent=b.dataset.demo; toast.classList.add("show");
   clearTimeout(t); t=setTimeout(()=>toast.classList.remove("show"),2600);
 });
+/* ===== CARREGAR OS LOOKS PUBLICADOS DO SUPABASE ===== */
+const SUPABASE_URL  = "https://gtlkopswtfuucijmcmwe.supabase.co";
+const SUPABASE_ANON = "sb_publishable_Q_FmAZQGIEA0a8XgLHgxFA_sSKXLVmt";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const seguro = s => encodeURIComponent(s).replace(/['()]/g, c => "%" + c.charCodeAt(0).toString(16));
+
+/* esconde a silhueta, o texto "foto do look" e os filtros de exemplo */
+document.head.insertAdjacentHTML("beforeend","<style>.photo::before{display:none}.photo > span{display:none}#filters{display:none}</style>");
+
+/* limpa os looks de exemplo enquanto carrega */
+LOOKS.length = 0;
+grid.innerHTML = "<p>Carregando sentenças...</p>";
+
+async function carregarLooks(){
+  let novos = [];
+  try{
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/looks?status=eq.publicado&order=created_at.desc`, { headers:{ apikey: SUPABASE_ANON } });
+    if(!r.ok) throw new Error("Erro " + r.status);
+    const linhas = await r.json();
+    novos = linhas.filter(x => Array.isArray(x.notas) && x.notas.length === 5).map(x => ({
+      titulo: "Look de " + esc(x.apelido),
+      autor: esc(x.apelido),
+      ocasiao: "Look",
+      cor: `#222 url('${SUPABASE_URL}/storage/v1/object/public/looks/${seguro(x.foto_path)}') center/cover no-repeat`,
+      notas: x.notas.map(Number),
+      geral: Number(x.geral),
+      comentario: x.veredito || x.declaracao || ""
+    }));
+  }catch(err){ console.error(err); }
+  LOOKS.length = 0;
+  novos.forEach(l => LOOKS.push(l));
+  desenharGrade();
+  if(!LOOKS.length) grid.innerHTML = "<p>Nenhuma sentença publicada ainda. A jurada está deliberando.</p>";
+}
+carregarLooks();
 </script>
 </body>
 </html>
